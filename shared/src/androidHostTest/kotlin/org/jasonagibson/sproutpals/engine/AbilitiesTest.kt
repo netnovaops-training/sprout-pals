@@ -69,4 +69,14 @@ class AbilitiesTest {
         assertTrue((0L until 48).any { Abilities.company(Species.NATHAN, it).isNotEmpty() })
         assertTrue(Abilities.company(Species.KONA, 5).isEmpty())
     }
+
+    @Test fun `Matt and Mikey have no ability yet and no company`() {
+        for (s in listOf(Species.MATT, Species.MIKEY)) {
+            assertNull(Abilities.describe(s))
+            assertTrue(Abilities.canVisit(s))
+            assertEquals(setOf(s), Abilities.active(s, 7))
+            assertTrue(Abilities.company(s, 7).isEmpty())
+            assertNull(Abilities.blocks(s, true, Random(1)))
+        }
+    }
 }

@@ -54,6 +54,19 @@ object Palettes {
             'W' to 0xFFFFFFFF, 'M' to 0xFF8A4A3A, 'C' to 0xFF1E1E22, 'c' to 0xFF101014, 'P' to 0xFF2A2A30,
             'p' to 0xFF101014, 'L' to 0xFF2E2E3A, 'l' to 0xFF1E1E28, 'F' to 0xFF5A3518, 'f' to 0xFF3E2410,
         ),
+        // Matt: navy cap, blond shoulder-length hair, beige tee, navy trousers
+        Species.MATT to mapOf(
+            'B' to 0xFFE69A70, 'b' to 0xFFC47A52, 'H' to 0xFFD9B26A, 'h' to 0xFFB08F4E, 'Y' to 0xFF2E3550,
+            'y' to 0xFF1F2438, 'O' to 0xFF1F2438, 'K' to 0xFF1B1B1B, 'W' to 0xFFFFFFFF, 'M' to 0xFF8A3A3A,
+            'C' to 0xFFE6DCC4, 'c' to 0xFFC4B89C, 'P' to 0xFFF0E8D2, 'p' to 0xFFC4B89C, 'L' to 0xFF2A3050,
+            'l' to 0xFF1C2038, 'F' to 0xFF2A2420, 'f' to 0xFF1A1512,
+        ),
+        // Mikey: dark sunglasses, long brown ponytail, white Nike tee, dark trousers
+        Species.MIKEY to mapOf(
+            'B' to 0xFFD98B60, 'b' to 0xFFB86E48, 'H' to 0xFF7A4A2E, 'h' to 0xFF5A3420, 'K' to 0xFF111111,
+            'W' to 0xFFFFFFFF, 'M' to 0xFF8A3A3A, 'C' to 0xFFF4F4F4, 'c' to 0xFFCFCFCF, 'P' to 0xFFFFFFFF,
+            'p' to 0xFFCFCFCF, 'L' to 0xFF26262E, 'l' to 0xFF18181E, 'F' to 0xFF2A2420, 'f' to 0xFF1A1512,
+        ),
         // Jason (rare): straw hat, glasses, beard, blue hoodie, white sneakers
         Species.JASON to mapOf(
             'B' to 0xFFC68E63, 'b' to 0xFFA0704C, 'H' to 0xFF2B2018, 'h' to 0xFF1A130C, 'Y' to 0xFFD9B26A,

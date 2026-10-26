@@ -36,12 +36,15 @@ ROWS = [
 ]
 # Sheet 2 (Karta and Nathan): each character is a 2x2 block - top row stand, wave;
 # bottom row cheer, walk. Two row bands; each band holds both characters' two poses.
-GRID_SHEET = "sheet-karta-nathan.jpg"
 GRID_BANDS = [(50, 300), (305, 570)]
-GRID_NAMES = ["karta", "nathan"]
+# Sheet 3 (Matt and Mikey) has the same layout as sheet 2, on a flat grey background of its own.
+GRID_SHEETS = [
+    ("sheet-karta-nathan.jpg", ["karta", "nathan"]),
+    ("matt-mikey-sheet.jpg", ["matt", "mikey"]),
+]
 
 # Pixel height of the ADULT sprite, per kind; baby and kid are made smaller from the same pose.
-ADULT_PX = {"jason": 64, "kona": 64, "jun": 64, "karta": 64, "nathan": 64, "rusty": 50, "kara": 50, "maui": 34, "dj": 34}
+ADULT_PX = {"jason": 64, "kona": 64, "jun": 64, "karta": 64, "nathan": 64, "matt": 64, "mikey": 64, "rusty": 50, "kara": 50, "maui": 34, "dj": 34}
 STAGES = {"baby": 0.62, "kid": 0.8, "adult": 1.0, "old": 0.97}
 COLORS = 16
 
@@ -159,7 +162,7 @@ def pixelate(rgba, height, ref_height):
     return outline(arr)
 
 
-PEOPLE = {"jason", "kona", "jun", "karta", "nathan"}
+PEOPLE = {"jason", "kona", "jun", "karta", "nathan", "matt", "mikey"}
 
 
 def resize_rgba(a, w, h):
@@ -202,6 +205,8 @@ def grow_old(rgba, name):
             hair = ((hh <= 24) | (hh >= 150)) & (s > 35) & (v > 20) & (v < 175)
         elif name == "nathan":
             hair = (hh >= 5) & (hh <= 25) & (s > 45) & (v > 60) & (v < 190)      # light brown hair and beard
+        elif name == "matt":
+            hair = (hh >= 15) & (hh <= 30) & (s > 70) & (v > 120)                # blond hair (skin is hue 10-11)
         else:
             hair = (hh >= 3) & (hh <= 28) & (s > 50) & (v > 35) & (v < 115)      # dark brown hair, beard
         hair &= top & (rgba[..., 3] > 0)
@@ -211,7 +216,7 @@ def grow_old(rgba, name):
         if n > 1:
             order = 1 + np.argsort(-stats[1:, cv2.CC_STAT_AREA])
             # bearded: beard and sideburns too; Karta's spiky hair breaks into several patches
-            keep_n = 4 if name in ("jason", "nathan") else 6 if name == "karta" else 1
+            keep_n = 4 if name in ("jason", "nathan") else 6 if name == "karta" else 3 if name == "matt" else 1
             keep = [i for i in order[:keep_n] if stats[i, cv2.CC_STAT_AREA] > 0.03 * stats[order[0], cv2.CC_STAT_AREA]]
             if name == "karta":
                 # hair patches start near the top of the head; a lower patch is the mouth (arms-up pose)
@@ -305,13 +310,14 @@ for (y0, y1), names in ROWS:
     for ci, name in enumerate(names):
         drawn[name] = [cut(f, fg_band, y0) for f in figs[ci * 4:(ci + 1) * 4]]
 
-sheet = load(GRID_SHEET)
-for band, (y0, y1) in enumerate(GRID_BANDS):
-    figs, fg_band = figures_in(y0, y1)
-    if len(figs) != 2 * len(GRID_NAMES):
-        sys.exit(f"grid band {y0}-{y1}: found {len(figs)} figures: {[f[:4] for f in figs]}")
-    for ci, name in enumerate(GRID_NAMES):
-        drawn.setdefault(name, []).extend(cut(f, fg_band, y0) for f in figs[ci * 2:(ci + 1) * 2])
+for grid_sheet, grid_names in GRID_SHEETS:
+    sheet = load(grid_sheet)
+    for band, (y0, y1) in enumerate(GRID_BANDS):
+        figs, fg_band = figures_in(y0, y1)
+        if len(figs) != 2 * len(grid_names):
+            sys.exit(f"{grid_sheet} band {y0}-{y1}: found {len(figs)} figures: {[f[:4] for f in figs]}")
+        for ci, name in enumerate(grid_names):
+            drawn.setdefault(name, []).extend(cut(f, fg_band, y0) for f in figs[ci * 2:(ci + 1) * 2])
 
 only = set(sys.argv[2:])          # optional: just these characters (leaves the others' files alone)
 rows_by_stage = {}

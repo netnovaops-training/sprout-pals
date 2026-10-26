@@ -41,4 +41,12 @@ class ArtTest {
         val looks = Species.entries.map { Sprites.body(it, Stage.ADULT) to Sprites.palette(it, Stage.ADULT) }
         assertEquals(looks.size, looks.distinct().size)
     }
+
+    @Test fun `every character has all 4 life stages x 7 poses as pictures`() {
+        val dir = java.io.File("../app/src/main/res/drawable-nodpi")
+        for (sp in Species.entries) for (st in listOf("baby", "kid", "adult", "old")) for (pose in 0 until 7) {
+            val f = java.io.File(dir, "char_${sp.name.lowercase()}_${st}_$pose.png")
+            assertTrue("missing ${f.name}", f.isFile)
+        }
+    }
 }

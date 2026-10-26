@@ -11,6 +11,7 @@ import kotlin.random.Random
  *  Karta  - two friends always hang out in his garden (pictures only, not real friends)
  *  Nathan - perfectly balanced: no extra perks or catches; Karta or Jun sometimes drop by, and
  *           while they're over he gets their good abilities (never their downsides)
+ *  Matt, Mikey - no ability yet
  *  DJ, Maui - the cats now and then bring a creature home for 4 hours: all of its perks,
  *             none of its catches, and it isn't owned or collected
  */
@@ -34,6 +35,7 @@ object Abilities {
         Species.JASON -> "TROUBLESHOOTER:\nNO BAD EFFECTS -\nBUT TOO BUSY\nTO VISIT"
         Species.KARTA -> "SOCIAL BUTTERFLY:\nTWO FRIENDS\nHANG OUT"
         Species.NATHAN -> "BALANCED:\nBORROWS FRIENDS'\nGOOD SIDES"
+        Species.MATT, Species.MIKEY -> null    // no ability yet
         Species.DJ, Species.MAUI -> "CAT'S GIFT:\nBRINGS A CREATURE\nHOME SOMETIMES"
     }
 
