@@ -20,6 +20,8 @@ enum class Species(val kind: Kind, val title: String, val rare: Boolean = false)
     MAUI(Kind.CAT, "Maui"),
     KARTA(Kind.HUMAN, "Karta"),
     NATHAN(Kind.HUMAN, "Nathan"),
+    MATT(Kind.HUMAN, "Matt"),
+    MIKEY(Kind.HUMAN, "Mikey"),
 
     /** The secret one: 1 egg in 100. */
     JASON(Kind.HUMAN, "Jason", rare = true),

@@ -54,12 +54,14 @@ private const val H = 112
 internal data class Spot(val species: Species, val x: Int, val ground: Int, val phase: Int)
 
 internal val CAST = listOf(
-    // back row: the people, as in the reference picture
-    Spot(Species.KONA, 18, 72, 0),
-    Spot(Species.KARTA, 49, 71, 3),
-    Spot(Species.JASON, 80, 74, 1),
-    Spot(Species.NATHAN, 111, 71, 0),
-    Spot(Species.JUN, 142, 72, 2),
+    // back row: the people, as in the reference picture (seven now, so closer together)
+    Spot(Species.KONA, 14, 72, 0),
+    Spot(Species.KARTA, 37, 71, 3),
+    Spot(Species.MATT, 60, 72, 1),
+    Spot(Species.JASON, 83, 74, 1),
+    Spot(Species.MIKEY, 106, 72, 2),
+    Spot(Species.NATHAN, 129, 71, 0),
+    Spot(Species.JUN, 152, 72, 2),
     // front row: dogs on the outside, cats in the middle
     Spot(Species.RUSTY, 31, 110, 3),
     Spot(Species.MAUI, 72, 108, 1),
@@ -108,7 +110,7 @@ private fun DrawScope.drawTitleScene(frame: Int) {
         val k = spot.species.kind
         val f = frame + spot.phase * 3
         val pose = if (k == Kind.HUMAN) CharacterArt.Pose.clap(k, f / 2) else CharacterArt.Pose.run(k, f)
-        val target = when (k) { Kind.HUMAN -> 58f; Kind.DOG -> 42f; Kind.CAT -> 28f }
+        val target = when (k) { Kind.HUMAN -> 50f; Kind.DOG -> 42f; Kind.CAT -> 28f }
         character(
             spot.species, Stage.ADULT,
             centerX = spot.x.toFloat(), ground = (spot.ground - lift).toFloat(),
