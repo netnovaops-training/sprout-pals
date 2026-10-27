@@ -88,31 +88,38 @@ object Garden {
         return s.withPlot(i, Plot(crop = cropId, updatedAt = now))
     }
 
-    fun water(save: Save, i: Int, now: Long): Save {
+    /** [skip]: decorations that don't work this time (see [Abilities.slipped]). */
+    fun water(save: Save, i: Int, now: Long, skip: Set<String> = emptySet()): Save {
         val p = plots(save)[i]
-        val wet = wetMinutes(save, now)
+        val wet = wetMinutes(save, now, skip)
         if (p.crop == null || wet == 0) return save   // frozen soil: watering does nothing
         return save.withPlot(i, p.copy(grown = grownAt(p, now), updatedAt = now, wetUntil = now + wet * MINUTE))
     }
 
     /** Picks a ripe crop: points, and one into the pantry. Returns null if it isn't ripe. */
-    fun harvest(save: Save, i: Int, now: Long): Pair<Save, Crop>? {
+    fun harvest(save: Save, i: Int, now: Long, skip: Set<String> = emptySet()): Pair<Save, Crop>? {
         val p = plots(save)[i]
         val c = crop(p.crop) ?: return null
         if (state(p, now) != PlotState.RIPE) return null
         val pantry = save.pantry + c.id
         // a berry bush stays planted and comes back half-grown (dry - it wants water again)
         val after = if (c.regrows) Plot(crop = c.id, grown = c.growMinutes / 2, updatedAt = now) else Plot()
-        return save.withPlot(i, after).copy(points = save.points + harvestPoints(save, c, now), pantry = pantry) to c
+        return save.withPlot(i, after).copy(points = save.points + harvestPoints(save, c, now, skip), pantry = pantry) to c
     }
+
+    /** After a harvest: with Mikey in the garden, now and then one more of the same crop (stars and pantry). */
+    fun maybeExtraHarvest(save: Save, c: Crop, now: Long, roll: Int, who: Set<Species>, skip: Set<String> = emptySet()): Pair<Save, Boolean> =
+        if (Abilities.extraHarvest(who) && roll < Abilities.EXTRA_HARVEST_PERCENT)
+            save.copy(points = save.points + harvestPoints(save, c, now, skip), pantry = save.pantry + c.id) to true
+        else save to false
 
     /** After a harvest: maybe a golden seed turned up in the soil. */
     fun maybeGoldenSeed(save: Save, roll: Int): Pair<Save, Boolean> =
         if (roll < GOLDEN_SEED_PERCENT) save.copy(goldenSeeds = save.goldenSeeds + 1) to true else save to false
 
     /** How long one watering keeps the soil wet: an hour more each for the ladybug and the rain barrel; half in a heat wave. */
-    fun wetMinutes(save: Save, now: Long = 0L): Int {
-        val m = WET_MINUTES + (if (Visitors.present(save, "ladybug", now)) 60 else 0) + (if (Shop.showing(save, "rain_barrel")) 60 else 0) +
+    fun wetMinutes(save: Save, now: Long = 0L, skip: Set<String> = emptySet()): Int {
+        val m = WET_MINUTES + (if (Visitors.present(save, "ladybug", now)) 60 else 0) + (if (Shop.showing(save, "rain_barrel") && "rain_barrel" !in skip) 60 else 0) +
             Abilities.extraWater(save.pet.species, now / 3_600_000L)
         return when (Weather.now(save, now)) {
             WeatherKind.HEAT -> if (save.pet.species == Species.JASON) m else m / 2   // Jason troubleshoots the heat
@@ -122,11 +129,11 @@ object Garden {
     }
 
     /** Flowers on the lawn: the bees' plus two from the flower pots. */
-    fun flowers(save: Save) = save.flowers + if (Shop.showing(save, "flower_pots")) 2 else 0
+    fun flowers(save: Save, skip: Set<String> = emptySet()) = save.flowers + if (Shop.showing(save, "flower_pots") && "flower_pots" !in skip) 2 else 0
 
     /** A crop's stars: +1 for every two flowers, +1 for the gnome; weather: +2 in warm sun, doubled under a rainbow. */
-    fun harvestPoints(save: Save, c: Crop, now: Long = 0L): Int {
-        val base = c.points + flowers(save) / 2 + (if (Shop.showing(save, "gnome")) 1 else 0)
+    fun harvestPoints(save: Save, c: Crop, now: Long = 0L, skip: Set<String> = emptySet()): Int {
+        val base = c.points + flowers(save, skip) / 2 + (if (Shop.showing(save, "gnome") && "gnome" !in skip) 1 else 0)
         return when (Weather.now(save, now)) {
             WeatherKind.RAINBOW -> base * 2
             WeatherKind.SUN -> base + 2
@@ -146,6 +153,17 @@ object Garden {
     /** A growing crop gets nibbled: it loses [minutes] of growth. */
     fun setBack(save: Save, now: Long, minutes: Int): Pair<Save, Crop>? {
         val i = plots(save).indexOfFirst { it.crop != null && state(it, now) != PlotState.RIPE && grownAt(it, now) > 0 }
+        if (i < 0) return null
+        val p = plots(save)[i]
+        return save.withPlot(i, p.copy(grown = (grownAt(p, now) - minutes).coerceAtLeast(0), updatedAt = now)) to crop(p.crop)!!
+    }
+
+    /**
+     * Trampled by Matt and Mikey: the first plot with something grown loses [minutes] of growth (a ripe
+     * crop goes back to growing). Nothing is ever removed, and it grows back with wet soil.
+     */
+    fun trample(save: Save, now: Long, minutes: Int): Pair<Save, Crop>? {
+        val i = plots(save).indexOfFirst { it.crop != null && grownAt(it, now) > 0 }
         if (i < 0) return null
         val p = plots(save)[i]
         return save.withPlot(i, p.copy(grown = (grownAt(p, now) - minutes).coerceAtLeast(0), updatedAt = now)) to crop(p.crop)!!

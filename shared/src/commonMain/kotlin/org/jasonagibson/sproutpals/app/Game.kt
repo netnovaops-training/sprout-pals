@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import org.jasonagibson.sproutpals.engine.Abilities
 import org.jasonagibson.sproutpals.engine.Achievements
 import org.jasonagibson.sproutpals.engine.Buddy
 import org.jasonagibson.sproutpals.engine.Species
@@ -139,7 +140,7 @@ class Game(initial: Save, private val persist: (Save) -> Unit) {
         checkBuddy()
         runToasts(realNow)
         // the garden creatures' hour: perks, mischief, and the news of it
-        val (visited, news) = Visitors.catchUp(save, now(), zone, rng)
+        val (visited, news) = Visitors.catchUp(save, now(), zone, rng, visitingSpecies())
         val weatherBegan = visited.weather?.started == true && save.weather?.started != true
         if (visited != save) commit(visited)
         if (weatherBegan) count("weather")
@@ -532,17 +533,21 @@ class Game(initial: Save, private val persist: (Save) -> Unit) {
         panel = when (Garden.state(plot, now)) {
             PlotState.EMPTY -> p.copy(picking = true, note = "")
             PlotState.DRY, PlotState.GROWING -> {
-                commit(Garden.water(save, p.plot, now))
-                if (Garden.wetMinutes(save, now) > 0) count("water")
+                val slipped = Abilities.slipped(save, gardenWho(), Abilities.WATER_DECOR, rng)   // Mikey: a decoration may not help this time
+                commit(Garden.water(save, p.plot, now, slipped))
+                if (Garden.wetMinutes(save, now, slipped) > 0) count("water")
                 onSound(Sfx.C)
                 helpInGarden()
-                val wet = Garden.wetMinutes(save, now)
+                val wet = Garden.wetMinutes(save, now, slipped)
                 if (wet == 0) p.copy(note = "❄ THE SOIL IS FROZEN!\nWAIT FOR THE THAW")
-                else p.copy(note = "WATERED! WET FOR\n${wet / 60}H${if (wet % 60 > 0) " ${wet % 60}M" else ""}")
+                else p.copy(note = "WATERED! WET FOR\n${wet / 60}H${if (wet % 60 > 0) " ${wet % 60}M" else ""}" + if (slipped.isNotEmpty()) "\nMIKEY FORGOT THE\nRAIN BARREL" else "")
             }
             PlotState.RIPE -> {
                 val before = save.points
-                val (next, crop) = Garden.harvest(save, p.plot, now) ?: return
+                val who = gardenWho()
+                val slipped = Abilities.slipped(save, who, Abilities.HARVEST_DECOR, rng)
+                val (picked, crop) = Garden.harvest(save, p.plot, now, slipped) ?: return
+                val (next, extra) = Garden.maybeExtraHarvest(picked, crop, now, rng.nextInt(100), who, slipped)
                 val (withSeed, golden) = Garden.maybeGoldenSeed(next, rng.nextInt(100))
                 commit(withSeed)
                 onSound(Sfx.ARRIVE)
@@ -550,7 +555,8 @@ class Game(initial: Save, private val persist: (Save) -> Unit) {
                 count("harvest")
                 if (golden) keyItem("🌟", "A GOLDEN SEED!")
                 if (crop.rare) keyItem("👑", "GOLDEN SPROUT HARVESTED!")
-                p.copy(note = "+${next.points - before} ★!\n${crop.name} TO THE PANTRY")
+                p.copy(note = "+${next.points - before} ★!\n${crop.name} TO THE PANTRY" + (if (extra) "\nMIKEY FOUND\nANOTHER ONE!" else "") +
+                    (if (slipped.isNotEmpty()) "\nA DECORATION\nDIDN'T HELP" else ""))
             }
         }
     }
@@ -714,6 +720,15 @@ class Game(initial: Save, private val persist: (Save) -> Unit) {
     }
 
     // ---------- visits ----------
+
+    /** The kinds of friends' pals visiting our garden right now (the server's times are in seconds). */
+    private fun visitingSpecies(): Set<Species> {
+        val t = nowMillis()
+        return visitors.filter { it.until * 1000 > t }.mapNotNull { v -> runCatching { Species.valueOf(v.species) }.getOrNull() }.toSet()
+    }
+
+    /** Who is working in our garden now: our pal, Mikey if Matt let him in, and visiting friends' pals. */
+    private fun gardenWho(): Set<Species> = Abilities.inGarden(save, now(), visitingSpecies())
 
     /** Friends' pals staying in our garden right now (from the server). */
     var visitors by mutableStateOf<List<org.jasonagibson.sproutpals.app.Friends.Visitor>>(emptyList()); private set

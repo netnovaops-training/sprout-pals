@@ -70,9 +70,10 @@ class AbilitiesTest {
         assertTrue(Abilities.company(Species.KONA, 5).isEmpty())
     }
 
-    @Test fun `Matt and Mikey have no ability yet and no company`() {
+    @Test fun `Matt and Mikey are on the Status screen, block nothing and have no picture company`() {
+        assertTrue(Abilities.describe(Species.MATT)!!.contains("MIKEY CAN JOIN"))
+        assertTrue(Abilities.describe(Species.MIKEY)!!.contains("EXTRA HARVESTS"))
         for (s in listOf(Species.MATT, Species.MIKEY)) {
-            assertNull(Abilities.describe(s))
             assertTrue(Abilities.canVisit(s))
             assertEquals(setOf(s), Abilities.active(s, 7))
             assertTrue(Abilities.company(s, 7).isEmpty())

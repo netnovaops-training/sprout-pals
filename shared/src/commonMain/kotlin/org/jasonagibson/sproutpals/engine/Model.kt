@@ -150,6 +150,8 @@ data class Save(
     /** A creature a cat (DJ, Maui) brought along for a few hours: perks only, not owned. */
     val guestCreature: String? = null,
     val guestUntil: Long = 0,
+    /** Mikey, helping in Matt's garden until this time (clock ms; 0 = not here). See [Abilities]. */
+    val mikeyUntil: Long = 0,
     /** Achievements: how many times each thing was done, and the tiers earned ("key#tier"). */
     val counts: Map<String, Int> = emptyMap(),
     val achieved: List<String> = emptyList(),

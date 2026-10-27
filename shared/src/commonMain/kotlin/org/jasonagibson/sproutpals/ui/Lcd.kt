@@ -252,7 +252,11 @@ fun DrawScope.drawLcd(game: Game) {
         org.jasonagibson.sproutpals.engine.Abilities.company(pet.species, game.now() / Rules.HOUR).map {
             org.jasonagibson.sproutpals.app.Friends.Visitor("", it.name, pet.stage.name, "", 0)
         }
-    val company = if (game.away) listOfNotNull(game.hostPal) else (game.visitors + pals).take(3)
+    // Mikey, when Matt has let him in, works the garden first in line (never two Mikeys at once)
+    val helper = if (org.jasonagibson.sproutpals.engine.Abilities.mikeyJoined(game.save, game.now()))
+        listOf(org.jasonagibson.sproutpals.app.Friends.Visitor("", "MIKEY", "ADULT", "", 0)) else emptyList()
+    val company = if (game.away) listOfNotNull(game.hostPal) else
+        (helper + (game.visitors + pals).filter { helper.isEmpty() || it.species != "MIKEY" }).take(3)
     if (playing == null && !dark && !walking) drawVisitors(company, f, GROUND, px)
 
     // ----- the pet (or the sprout it left behind) -----

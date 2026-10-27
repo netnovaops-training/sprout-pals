@@ -54,7 +54,7 @@ object Visitors {
     fun present(save: Save, id: String, now: Long) = Shop.showing(save, id) || (save.guestCreature == id && now < save.guestUntil)
 
     /** Rolls every whole hour since the last time; returns the new save and what happened. */
-    fun catchUp(save: Save, now: Long, zone: TimeZone, rng: Random): Pair<Save, List<String>> {
+    fun catchUp(save: Save, now: Long, zone: TimeZone, rng: Random, guests: Set<Species> = emptySet()): Pair<Save, List<String>> {
         if (save.visitorsAt == 0L) return save.copy(visitorsAt = now) to emptyList()
         val hours = ((now - save.visitorsAt) / HOUR).toInt()
         if (hours <= 0) return save to emptyList()
@@ -69,7 +69,8 @@ object Visitors {
             val (w, weatherNews) = Weather.begin(s, at, rng)
             s = w
             if (weatherNews != null) news += weatherNews
-            val (next, said) = hour(s, at, night, rng)
+            // friends' pals visiting are only known for right now, so they count for the latest hour only
+            val (next, said) = hour(s, at, night, rng, if (h == hours - 1) guests else emptySet())
             s = next
             news += said
         }
@@ -77,7 +78,7 @@ object Visitors {
     }
 
     /** One hour of garden life. */
-    fun hour(save: Save, at: Long, night: Boolean, rng: Random): Pair<Save, List<String>> {
+    fun hour(save: Save, at: Long, night: Boolean, rng: Random, guests: Set<Species> = emptySet()): Pair<Save, List<String>> {
         var s = save
         val news = mutableListOf<String>()
         val showing = Shop.ITEMS.filter { it.tab == ShopTab.CREATURES && !it.repeatable && Shop.showing(save, it.id) }.map { it.id }
@@ -91,7 +92,8 @@ object Visitors {
         val fresh = out.filter { it !in s.outUntil }
         if (fresh.isNotEmpty()) s = s.copy(outUntil = s.outUntil + fresh.associateWith { at + Shop.OUT_HOURS * HOUR })
         fun chance(pct: Int) = rng.nextInt(100) < pct
-        fun has(id: String) = Shop.showing(s, id)
+        var mikey = false   // Mikey is working here this hour: now and then a decoration doesn't do its job
+        fun has(id: String) = Shop.showing(s, id) && !(mikey && chance(Abilities.DECOR_MISS_PERCENT))
         val hour = at / HOUR
 
         // DJ and Maui now and then bring a creature home for a few hours (not owned, perks only)
@@ -105,6 +107,16 @@ object Visitors {
             }
         }
         val guest = s.guestCreature?.takeIf { at < s.guestUntil && it !in out }
+
+        // Matt lets Mikey in (and out again); with both in the garden they may trample a plant
+        val (hosted, mikeyNews) = Abilities.hostStep(s, at, rng)
+        s = hosted
+        if (mikeyNews != null) news += mikeyNews
+        val who = Abilities.inGarden(s, at, guests)
+        mikey = Species.MIKEY in who
+        if (!night && Abilities.tramples(who) && chance(Abilities.TRAMPLE_PERCENT)) {
+            Garden.trample(s, at, Abilities.TRAMPLE_MINUTES)?.let { s = it.first; news += "MATT AND MIKEY\nTRAMPLED THE ${it.second.name}!" }
+        }
 
         // decor that does something on its own
         if (has("well") && chance(4)) { s = s.copy(points = s.points + 3); news += "A WISH CAME TRUE\nAT THE WELL! +3 ★" }

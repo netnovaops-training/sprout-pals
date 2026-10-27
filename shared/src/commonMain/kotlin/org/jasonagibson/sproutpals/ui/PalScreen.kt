@@ -410,6 +410,7 @@ private fun statusPage(game: Game, page: Int): String {
         2 -> "${pet.species.title.uppercase()}${if (pet.species.rare) " ★" else ""}\n${pet.stage.name}\nAGE ${ageDays}d  WT ${pet.weight}" +
             (if (pet.generation > 1) "\nGENERATION ${pet.generation}" else "") +
             (org.jasonagibson.sproutpals.engine.Abilities.describe(pet.species)?.let { "\n\n$it" } ?: "") +
+            (if (org.jasonagibson.sproutpals.engine.Abilities.mikeyJoined(game.save, game.now())) "\n\nMIKEY IS HELPING\nIN THE GARDEN" else "") +
             if (game.birthdaySoon) "\n\nBIRTHDAY\nTOMORROW!" else ""
         3 -> {
             val steps = game.save.stepsTotal
