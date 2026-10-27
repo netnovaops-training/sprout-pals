@@ -43,7 +43,9 @@ no shadow, same character height in every pose, characters facing right."
 
 ## To decide (not done here)
 
-- Abilities: none yet (the Status screen shows no ability line for them).
+- Abilities: see `Abilities.kt`. When Mikey joins Matt's garden he is drawn strolling with the stand and
+  step poses; a "water the plants / dig" pose for Mikey would suit the garden scene, but nothing is missing.
 - Rarity: standard egg odds, like Karta and Nathan. Everyone's share drops from about 12.4% to 9.9%.
 - Friends server: its species list (`SPECIES` in `server/src/api.rs`) does not know MATT or MIKEY yet, so
-  sharing their pet with friends is refused until it is added and the server is redeployed.
+  sharing their pet with friends is refused until it is added and the server is redeployed. Until then a
+  friend's Mikey or Matt can never show up as a visitor, so only the joined Mikey exists.
