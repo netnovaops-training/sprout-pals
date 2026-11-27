@@ -109,6 +109,11 @@ async fn register(State(state): State<AppState>, headers: HeaderMap) -> ApiResul
             return Err(ApiError(StatusCode::TOO_MANY_REQUESTS, "Too many new gardens from here. Try later."));
         }
         list.push(now());
+        // Outcome: addresses with no sign-up in the last hour are forgotten, so this map cannot
+        // grow by one entry per address that ever visited.
+        if seen.len() > 1000 {
+            seen.retain(|_, v| v.iter().any(|t| *t > hour_ago));
+        }
     }
     let (code, token) = state.store.register().await?;
     Ok(Json(json!({ "code": code, "token": token })))
@@ -361,6 +366,25 @@ mod tests {
         assert_eq!(g["away"]["host"], jun_code);
         assert_eq!(g["away"]["species"], "DJ", "the host's pal comes along, to show them together");
         assert_eq!(g["visitors"].as_array().unwrap().len(), 0);
+    }
+
+    #[tokio::test]
+    async fn inbox_hands_each_heart_over_once_even_when_asked_twice_at_once() {
+        let app = app().await;
+        let (a_code, a) = new_player(&app).await;
+        let (b_code, b) = new_player(&app).await;
+        call(&app, "POST", "/api/friends", Some(&a), Some(json!({ "code": b_code }))).await;
+        for _ in 0..5 {
+            call(&app, "POST", "/api/hearts", Some(&a), Some(json!({ "code": b_code, "message": "hi!" }))).await;
+        }
+        let (r1, r2) = tokio::join!(
+            call(&app, "GET", "/api/inbox", Some(&b), None),
+            call(&app, "GET", "/api/inbox", Some(&b), None)
+        );
+        let total = r1.1.as_array().unwrap().len() + r2.1.as_array().unwrap().len();
+        assert_eq!(total, 5, "five hearts sent, five delivered in total, none twice");
+        let first = if r1.1.as_array().unwrap().is_empty() { &r2.1 } else { &r1.1 };
+        assert_eq!(first[0]["from"], a_code);
     }
 
     #[test]

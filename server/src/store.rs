@@ -290,20 +290,28 @@ impl Store {
     }
 
     /// Undelivered hearts, oldest first; marks them delivered so each one shows once.
+    /// Outcome: one UPDATE ... RETURNING claims the hearts, so two inbox calls at the same moment
+    /// can never both receive the same heart (the old select-then-update let them). Hearts
+    /// delivered more than two days ago are also deleted, so the table does not grow forever and
+    /// no old message history is kept (the daily limit only looks back 24 hours).
     pub async fn take_inbox(&self, id: i64) -> sqlx::Result<Vec<Heart>> {
-        let mut tx = self.pool.begin().await?;
+        sqlx::query("DELETE FROM hearts WHERE delivered = 1 AND at < ?")
+            .bind(now() - 2 * 86_400)
+            .execute(&self.pool)
+            .await?;
         let rows = sqlx::query(
-            "SELECT h.id, p.code, h.message, h.at FROM hearts h JOIN players p ON p.id = h.sender
-             WHERE h.recipient = ? AND h.delivered = 0 ORDER BY h.at LIMIT 50",
+            "UPDATE hearts SET delivered = 1
+             WHERE id IN (SELECT id FROM hearts WHERE recipient = ? AND delivered = 0 ORDER BY at, id LIMIT 50)
+             RETURNING (SELECT code FROM players WHERE id = sender), message, at, id",
         )
         .bind(id)
-        .fetch_all(&mut *tx)
+        .fetch_all(&self.pool)
         .await?;
-        for r in &rows {
-            sqlx::query("UPDATE hearts SET delivered = 1 WHERE id = ?").bind(r.get::<i64, _>(0)).execute(&mut *tx).await?;
-        }
-        tx.commit().await?;
-        Ok(rows.iter().map(|r| Heart { from: r.get(1), message: r.get(2), at: r.get(3) }).collect())
+        let mut hearts: Vec<(i64, Heart)> =
+            rows.iter().map(|r| (r.get(3), Heart { from: r.get(0), message: r.get(1), at: r.get(2) })).collect();
+        // RETURNING gives no order guarantee: sort oldest first, as before
+        hearts.sort_by_key(|(id, h)| (h.at, *id));
+        Ok(hearts.into_iter().map(|(_, h)| h).collect())
     }
 }
 
