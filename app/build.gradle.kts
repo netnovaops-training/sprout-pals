@@ -8,8 +8,9 @@ android {
     namespace = "org.jasonagibson.sproutpals"
     // 37: the Compose libraries from the 2026.09 BOM need it to compile. Only what the app is
     // built against; minSdk (which phones can install it) is unchanged.
+    // 37.1 (12-09): Compose ui-tooling-data 1.13.0 (BOM 2026.11.01) fails checkDebugAarMetadata on 37.0.
     compileSdk {
-        version = release(37)
+        version = release(37) { minorApiLevel = 1 }
     }
 
     defaultConfig {
