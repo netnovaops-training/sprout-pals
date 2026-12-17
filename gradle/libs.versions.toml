@@ -1,15 +1,15 @@
 # Versions copied from JunsGardenApp so both apps build with the same toolchain, plus the multiplatform
 # pieces for the Apple version (Compose Multiplatform, kotlinx-datetime, Ktor).
 [versions]
-agp = "9.4.1"
+agp = "9.5.3"
 kotlin = "2.4.21"
 composeMultiplatform = "1.12.2"
-composeBom = "2026.09.00"
+composeBom = "2026.11.01"
 coreKtx = "1.19.1"
 activityCompose = "1.13.0"
 lifecycleRuntimeKtx = "2.11.0"
 datastore = "1.3.0"
-kotlinxSerializationJson = "1.12.0"
+kotlinxSerializationJson = "1.13.0"
 kotlinxDatetime = "0.8.0"
 kotlinxCoroutines = "1.11.0"
 ktor = "3.6.0"

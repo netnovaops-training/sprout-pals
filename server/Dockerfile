@@ -10,10 +10,12 @@ COPY Cargo.toml Cargo.lock ./
 COPY src ./src
 RUN cargo build --release --locked
 
-FROM debian:trixie-slim@sha256:62bd423aeee912639ca8ee681c2b762cb3e25137e0a92b20be455898a9f034ad
+FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
 RUN useradd --system --uid 10001 --home-dir /data sprout && mkdir -p /data && chown sprout /data
 COPY --from=builder /build/target/release/sprout-server /usr/local/bin/sprout-server
-USER sprout
+# The numeric uid of the "sprout" user made above (Hadolint DL3066: a name may not resolve on the
+# host, e.g. for volume ownership checks). Same user as before, so existing /data volumes still fit.
+USER 10001
 ENV SPROUT_DB=/data/sprout.db PORT=8020 BIND=0.0.0.0
 EXPOSE 8020
 # the database lives in a volume mounted here, so a new image never loses friends or hearts

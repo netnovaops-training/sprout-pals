@@ -6,8 +6,11 @@ plugins {
 
 android {
     namespace = "org.jasonagibson.sproutpals"
+    // 37: the Compose libraries from the 2026.09 BOM need it to compile. Only what the app is
+    // built against; minSdk (which phones can install it) is unchanged.
+    // 37.1 (12-09): Compose ui-tooling-data 1.13.0 (BOM 2026.11.01) fails checkDebugAarMetadata on 37.0.
     compileSdk {
-        version = release(37)
+        version = release(37) { minorApiLevel = 1 }
     }
 
     defaultConfig {
@@ -15,8 +18,8 @@ android {
         minSdk = 34
         targetSdk = 36
         // Bump on every release: the updater compares this number with version.json.
-        versionCode = 16
-        versionName = "0.16"
+        versionCode = 17
+        versionName = "0.17"
 
         // Where the game lives online: self-update files and the friends API.
         // Override for a test server with  ./gradlew -PserverBase=https://example.test/game ...
@@ -63,11 +66,13 @@ dependencies {
     // build tools in the top-level build.gradle.kts: same minimum versions, same security reasons.
     // Lint only runs on the build machine; none of this ships in the app.
     constraints {
-        add("androidLintTool", "org.bouncycastle:bcprov-jdk18on:1.86")
-        add("androidLintTool", "org.bouncycastle:bcpkix-jdk18on:1.86")
-        add("androidLintTool", "org.bouncycastle:bcutil-jdk18on:1.86")
-        add("androidLintTool", "org.apache.commons:commons-lang3:3.21.0")
+        add("androidLintTool", "org.bouncycastle:bcprov-jdk18on:1.87")
+        add("androidLintTool", "org.bouncycastle:bcpkix-jdk18on:1.87")
+        add("androidLintTool", "org.bouncycastle:bcutil-jdk18on:1.87")
+        add("androidLintTool", "org.apache.commons:commons-lang3:3.22.0")
         add("androidLintTool", "org.apache.httpcomponents:httpclient:4.5.14")
+        // lint's copy was guava 33.4.0-jre too (./gradlew :app:dependencies, 2026-11-19)
+        add("androidLintTool", "com.google.guava:guava:33.8.0-jre")
     }
     // the game itself (rules, screens, drawing) - shared with the iPhone app
     implementation(project(":shared"))
