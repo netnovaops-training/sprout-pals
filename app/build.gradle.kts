@@ -6,8 +6,6 @@ plugins {
 
 android {
     namespace = "org.jasonagibson.sproutpals"
-    // 37: the Compose libraries from the 2026.09 BOM need it to compile. Only what the app is
-    // built against; minSdk (which phones can install it) is unchanged.
     compileSdk {
         version = release(37)
     }
@@ -71,6 +69,9 @@ dependencies {
         add("androidLintTool", "org.apache.commons:commons-lang3:3.21.0")
         add("androidLintTool", "org.apache.httpcomponents:httpclient:4.5.14")
     }
+    // the game itself (rules, screens, drawing) - shared with the iPhone app
+    implementation(project(":shared"))
+    implementation(libs.kotlinx.datetime)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.ui)

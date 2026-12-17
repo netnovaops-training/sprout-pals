@@ -22,7 +22,6 @@ import org.jasonagibson.sproutpals.engine.Visitors
 import org.jasonagibson.sproutpals.engine.Route
 import org.jasonagibson.sproutpals.engine.Steps
 import org.jasonagibson.sproutpals.engine.Stop
-import java.time.ZoneId
 import java.util.concurrent.TimeUnit
 import kotlin.random.Random
 
@@ -48,7 +47,7 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
             val (withPrizes, arrived) = Route.collect(s)
             s = withPrizes
             val now = System.currentTimeMillis() + s.timeOffset
-            val zone = ZoneId.systemDefault()
+            val zone = localZone()
             // the garden's hours (creatures, weather) and the pet's minutes, played forward
             val (visited, news) = Visitors.catchUp(s, now, zone, Random.Default)
             s = visited.copy(pet = PetEngine.advance(visited.pet, now, zone, Random.Default))
