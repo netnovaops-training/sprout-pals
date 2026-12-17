@@ -1,4 +1,4 @@
-# Publishes the iPhone app on jasonagibson.zapto.org/game, next to the Android one.
+# Publishes the iPhone app on jasonagibson.com/game, next to the Android one.
 #
 #   powershell -NoProfile -File release-ios.ps1 0.12
 #
@@ -12,7 +12,7 @@ $ErrorActionPreference = 'Stop'
 
 $repo = 'netnovaops-training/sprout-pals'   # the Apple version is the "apple" branch there for now
 $tag = "ios-v$Version"
-$base = 'https://jasonagibson.zapto.org/game'
+$base = 'https://jasonagibson.com/game'
 $out = Join-Path $PSScriptRoot 'build-release'
 New-Item -ItemType Directory -Force $out | Out-Null
 $ipa = Join-Path $out 'sproutpals.ipa'
@@ -60,9 +60,9 @@ $icon = Join-Path $PSScriptRoot 'iosApp\Resources\Assets.xcassets\AppIcon.appico
 
 "Copying to the NUC..."
 # the app first, then the source that points at it, so nobody is offered a file that isn't there yet
-scp $ipa "server@192.168.86.86:nuc-homelab/web/public/game/sproutpals.ipa"
-scp $icon "server@192.168.86.86:nuc-homelab/web/public/game/sproutpals-icon.png"
-scp $json "server@192.168.86.86:nuc-homelab/web/public/game/sidestore.json"
+scp $ipa "server@100.69.67.120:nuc-homelab/web/public/game/sproutpals.ipa"
+scp $icon "server@100.69.67.120:nuc-homelab/web/public/game/sproutpals-icon.png"
+scp $json "server@100.69.67.120:nuc-homelab/web/public/game/sidestore.json"
 "Published Sprout Pals for iPhone $Version"
 "  App:              $base/sproutpals.ipa"
 "  SideStore source: $base/sidestore.json"
