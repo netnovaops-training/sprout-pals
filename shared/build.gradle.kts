@@ -51,3 +51,11 @@ kotlin {
         }
     }
 }
+
+// The Kotlin Swift-export worker (build machine only, never in the app) brings opentelemetry-api
+// 1.41.0 (./gradlew :shared:dependencies, 2026-12-18). Advisories GHSA-rcgg-9c38-7xpx and
+// GHSA-ccrj-gw8r-854m are fixed in 1.67.0. Remove once Kotlin's own copy is past it.
+// The configuration is created late by the Kotlin plugin, hence matching {} instead of add().
+configurations.matching { it.name == "swiftExportClasspath" }.configureEach {
+    dependencyConstraints.add(project.dependencies.constraints.create("io.opentelemetry:opentelemetry-api:1.67.0"))
+}
