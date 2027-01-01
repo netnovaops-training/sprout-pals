@@ -10,7 +10,7 @@ COPY Cargo.toml Cargo.lock ./
 COPY src ./src
 RUN cargo build --release --locked
 
-FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
+FROM debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979
 RUN useradd --system --uid 10001 --home-dir /data sprout && mkdir -p /data && chown sprout /data
 COPY --from=builder /build/target/release/sprout-server /usr/local/bin/sprout-server
 # The numeric uid of the "sprout" user made above (Hadolint DL3066: a name may not resolve on the

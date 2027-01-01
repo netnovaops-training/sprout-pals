@@ -57,5 +57,5 @@ kotlin {
 // GHSA-ccrj-gw8r-854m are fixed in 1.67.0. Remove once Kotlin's own copy is past it.
 // The configuration is created late by the Kotlin plugin, hence matching {} instead of add().
 configurations.matching { it.name == "swiftExportClasspath" }.configureEach {
-    dependencyConstraints.add(project.dependencies.constraints.create("io.opentelemetry:opentelemetry-api:1.67.0"))
+    dependencyConstraints.add(project.dependencies.constraints.create("io.opentelemetry:opentelemetry-api:1.69.1"))
 }
